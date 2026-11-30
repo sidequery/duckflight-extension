@@ -1,12 +1,13 @@
 # Configuration reference
 
-DuckFlight is configured in four places:
+DuckFlight is configured in five places:
 
 | Where | What it controls | Read when |
 | --- | --- | --- |
 | The [account store](AUTHENTICATION.md#the-account-store) | Users, passwords, tokens and roles, managed with SQL | Every login and statement |
 | [`duckflight.toml`](#duckflighttoml) | TLS, OIDC, authorization rules, session limits, the store's location, access controls | Each listener starts |
 | [Telemetry environment variables](#telemetry-environment-variables) | OTLP export and query profiling | `load duckflight` |
+| [Connection pool environment variables](#connection-pool-environment-variables) | How many DuckDB connections the listeners share and how long a request waits for one | `load duckflight` |
 | [Container environment variables](#container-environment-variables) | Database path, bind addresses and resources for the Docker image | Container start |
 
 ## duckflight.toml
@@ -252,6 +253,25 @@ Set these before `load duckflight`; they are read once at load. Everything is of
 | Identity | `DUCKFLIGHT_SERVICE_NAME`, `DUCKFLIGHT_SERVICE_VERSION`, `DUCKFLIGHT_SERVICE_INSTANCE_ID`, `DUCKFLIGHT_RESOURCE_ATTRIBUTES` |
 | Sampling | `DUCKFLIGHT_SAMPLE_RATIO`, `DUCKFLIGHT_METRICS_INTERVAL_MS` |
 | Profiles | `DUCKFLIGHT_PROFILE_MODE`, `DUCKFLIGHT_PROFILE_SAMPLE_RATIO`, `DUCKFLIGHT_PROFILE_MIN_DURATION_MS`, `DUCKFLIGHT_PROFILE_MAX_OPERATORS`, `DUCKFLIGHT_PROFILE_MAX_BYTES` |
+
+## Connection pool environment variables
+
+All listeners in one DuckDB process share a pool of DuckDB connections, created when the extension
+loads. Set these before `load duckflight`; they are read once at load. Both must be positive
+integers. With any other value the core does not start, and every DuckFlight function reports the
+variable and the value it rejected.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `DUCKFLIGHT_POOL_SIZE` | `16` | Number of pooled connections |
+| `DUCKFLIGHT_CONNECTION_TIMEOUT` | `30` | Seconds a request waits for a free connection |
+
+A PostgreSQL client holds one pooled connection from its first statement until it disconnects, so
+the pool size limits connected PostgreSQL clients, including idle connections a client-side pool
+keeps open. A request that finds no free connection waits for the timeout and then fails with
+`timed out waiting for an extension host connection`. Raise `DUCKFLIGHT_POOL_SIZE` for tools that
+open many connections at once, such as a dashboard that runs each query on its own connection.
+Every pooled connection is opened at load. Both variables need 0.2.2 or later.
 
 ## Container environment variables
 
