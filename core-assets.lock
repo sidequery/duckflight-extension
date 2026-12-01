@@ -1,7 +1,7 @@
 # platform sha256 immutable_url
 #
 # Each immutable release asset is fetched, checksum-verified, and embedded by `make release`.
-linux_amd64 70658f8648016f26703bc78f40e6c123484ab5b5df62efd612a1b03c30d8b081 https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.30/duckflight-core-linux_amd64.tar.gz
-linux_arm64 5c5c74bf4449ab61007af6b07809d05e2c16fcaddf53ec74ab6affcfed66ad65 https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.30/duckflight-core-linux_arm64.tar.gz
-osx_amd64 948b1d575e6550d1064c1c33b70b769b55918981eca16f90e031b43f457050a9 https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.30/duckflight-core-osx_amd64.tar.gz
-osx_arm64 afafcc931707cdf6964badfa731ad4fa9db8fbe24fa76a88f5956782ae2a1366 https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.30/duckflight-core-osx_arm64.tar.gz
+linux_amd64 0bf0b447dcb272140e443f6720b7b94bfd6488c4fb7549ae70ad058b50b91d9b https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.31/duckflight-core-linux_amd64.tar.gz
+linux_arm64 634420d8b451dcae9797727a6265e72a6a977be90cdbbb84c64ecd637253fbd4 https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.31/duckflight-core-linux_arm64.tar.gz
+osx_amd64 c1b21d686fd2fb726823450f42f3ef29241a76e6eaa9579e09e8bf40446b0e92 https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.31/duckflight-core-osx_amd64.tar.gz
+osx_arm64 24955a25c221ea8bdc5b5bdb6f1cada9fa141c3bc5c0da3082c859b8c83e9352 https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.31/duckflight-core-osx_arm64.tar.gz
