@@ -14,7 +14,7 @@ select count(*) from duckdb_functions()
 where function_type in ('macro', 'table_macro')
   and (comment like 'PostgreSQL compatibility:%' or comment like 'Internal %');
 ----
-37
+36
 
 query T
 select comment from duckdb_functions()
