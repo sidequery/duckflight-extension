@@ -95,8 +95,12 @@ names, `EXTRA_INFO`, raw SQL, and paths are omitted. The tree uses preorder node
 with parent indices and a `truncated` flag when caps remove nodes or measurements.
 Errors and cancellations never publish a potentially stale successful profile.
 
-Profiles are safely skipped inside explicit transactions: a failed transaction
-can reject every restoration statement until the user rolls it back. If a user
+Queries inside explicit transactions are profiled too. A failed query aborts the
+transaction, and DuckDB then rejects every restoration statement until the user
+rolls back. DuckFlight therefore records the settings to restore in the
+connection-local variable `duckflight_profile_restore` before the query runs.
+After a failure the connection keeps `no_output` profiling until its next query,
+which restores the settings and clears the variable first. If a user
 already enabled DuckDB profiling or configured a profiling output path, a
 bind-only check leaves that profiler and its output untouched; DuckFlight skips
 its own capture. This also protects dormant file output: DuckDB can write a
