@@ -37,6 +37,6 @@ jobs:
           build/docs-host/duckdb -version
       - name: Install psql
         run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
-      # Runs against the published Community build, which is what a reader installs.
+      # Runs against the Sidequery repository build, which the quickstart installs.
       - name: Run documentation snippets
         run: uv run test/docs_snippets.py build/docs-host/duckdb

@@ -30,7 +30,7 @@ users and tokens, needs DuckFlight 0.2.0 or later. Earlier builds, including 0.1
 Supported platforms are Linux and macOS on amd64 and arm64 (`linux_amd64`, `linux_arm64`,
 `osx_amd64`, `osx_arm64`). Windows, WebAssembly and Linux musl are not supported.
 
-Community serves 0.1.21 for DuckDB 2.0.1 until it publishes 0.2.1, and 0.1.20 for DuckDB 2.0.0. For
+Community serves 0.1.21 for DuckDB 2.0.1 until it publishes 0.2.5, and 0.1.20 for DuckDB 2.0.0. For
 0.2.5, install from the [Sidequery repository](#sidequery-repository).
 
 If you installed from Community on DuckDB 2.0.1 before 0.1.21 was published, you have 0.1.17,
