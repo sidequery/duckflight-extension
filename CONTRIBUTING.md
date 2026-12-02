@@ -32,7 +32,8 @@ Code blocks in the documentation tagged `doctest` run against a real host:
 uv run test/docs_snippets.py /path/to/duckdb /path/to/duckflight.duckdb_extension
 ```
 
-Omit the extension path to install the published Community build instead. The same
+Omit the extension path to install the published build from the Sidequery repository instead,
+as the quickstart does. The same
 script checks relative links, heading anchors, and that the helper URL in the docs is
 pinned to the version in `Cargo.toml`; run only those checks with `--links-only`.
 Tag a new block by adding `doctest` (Python, shell), or `doctest=host`, `doctest=pg` or

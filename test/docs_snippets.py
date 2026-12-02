@@ -73,6 +73,14 @@ HELPER_URL = re.compile(
 FENCE = re.compile(r"^```(?P<language>[a-z]+)?(?P<attributes>[^`]*)$")
 LINK = re.compile(r"(?<!\!)\[[^\]]*\]\((?P<target>[^)\s]+)\)")
 PG_ADDRESS = "127.0.0.1:5433"
+# The quickstart's install. Community still serves a DuckFlight without the account store.
+SIDEQUERY_INSTALL = """
+set allow_extension_repositories = 'allowed';
+create or replace extension repository sidequery
+    with prefix 'https://extensions.sidequery.dev';
+install duckflight from sidequery;
+load duckflight from sidequery;
+"""
 OPTIONAL_TOOLS = ("psql", "curl", "openssl")
 BLOCK_TIMEOUT_SECONDS = 120
 
@@ -348,7 +356,7 @@ class Scenario:
         extension = self.arguments.extension
         self.host = Host(self.arguments.cli, allow_unsigned=extension is not None)
         if extension is None:
-            self.host.run_script("install duckflight from community; load duckflight")
+            self.host.run_script(SIDEQUERY_INSTALL)
         else:
             path = str(extension).replace("'", "''")
             self.host.run_script(f"load '{path}'")
@@ -451,7 +459,7 @@ def main() -> int:
         "extension",
         type=Path,
         nargs="?",
-        help="extension file to load; omit to install the published Community build",
+        help="extension file to load; omit to install from the Sidequery repository",
     )
     parser.add_argument(
         "--links-only",

@@ -8,15 +8,20 @@ to export or copy: every client reads and writes the database that loaded the ex
 ## Quickstart
 
 This takes about five minutes and stays on your own machine. You need DuckDB 2.0 on Linux or macOS
-and DuckFlight 0.2.0 or later.
+and DuckFlight 0.2.0 or later. DuckDB Community Extensions still serves an older DuckFlight without
+user accounts, so install from the [Sidequery repository](docs/INSTALL.md#sidequery-repository)
+until it catches up.
 
 **1. Create an administrator.** Listeners never run without authentication. Run `duckdb` and leave
 it open; the server lives inside this process. Load DuckFlight, create a table to query, and create
 the first user:
 
 ```sql doctest=host
-install duckflight from community;
-load duckflight;
+set allow_extension_repositories = 'allowed';
+create or replace extension repository sidequery
+    with prefix 'https://extensions.sidequery.dev';
+install duckflight from sidequery;
+load duckflight from sidequery;
 
 create table trips as select * from (values (1, 'Lisbon'), (2, 'Osaka')) t(id, city);
 
@@ -94,7 +99,7 @@ supported.
 
 | Your DuckDB | Install from | DuckFlight version | Notes |
 | --- | --- | --- | --- |
-| 2.0.1 | Sidequery repository | 0.2.5 | All four protocols and [SQL access controls](docs/ACCESS_CONTROL.md). Community serves 0.1.21 until it publishes 0.2.1 |
+| 2.0.1 | Sidequery repository | 0.2.5 | All four protocols and [SQL access controls](docs/ACCESS_CONTROL.md). Community serves 0.1.21 until it publishes 0.2.5 |
 | 2.0.0 | Sidequery repository | 0.2.5 | All four protocols. Community serves 0.1.20 for this DuckDB version |
 | 1.5.6 | Community | 0.1.12 | PostgreSQL and Flight SQL only |
 
