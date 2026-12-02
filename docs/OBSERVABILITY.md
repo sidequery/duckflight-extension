@@ -43,6 +43,7 @@ select * from duckflight_serve('flight', '127.0.0.1:31337');
 | `DUCKFLIGHT_EXPORT_TIMEOUT_MS` | `5000` | Per-export timeout, 1–60000 ms |
 | `DUCKFLIGHT_TELEMETRY_FILTER` | `duckflight=info` | Filter for tracing instrumentation |
 | `DUCKFLIGHT_TELEMETRY_LOG_LEVEL` | `info` | Minimum completion-log severity; `off/error/warn/info/debug/trace` |
+| `DUCKFLIGHT_TELEMETRY_QUERY_COMMENTS` | `false` | Report the SQL comments that `db.query.text` strips as `duckflight.query.comments` (last 2 KB, unredacted; none for credential statements). Clients such as Hex append who ran a query there; extract it in the collector and drop the rest |
 | `DUCKFLIGHT_PROFILE_MODE` | `off` | `off`, `standard`, or `detailed` engine profiling |
 | `DUCKFLIGHT_PROFILE_SAMPLE_RATIO` | `0.01` | Independent probability of enabling profiling before execution |
 | `DUCKFLIGHT_PROFILE_MIN_DURATION_MS` | `0` | Discard collected profiles below this duration |
