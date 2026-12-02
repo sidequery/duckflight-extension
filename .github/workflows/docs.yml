@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           mkdir -p build/docs-host
           curl --fail --location --retry 3 \
-            "https://github.com/duckdb/duckdb/releases/download/v2.0.0/duckdb-cli-linux-amd64.tar.gz" \
+            "https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-cli-linux-amd64.tar.gz" \
             -o build/docs-host/cli.tar.gz
           tar -xzf build/docs-host/cli.tar.gz -C build/docs-host
           build/docs-host/duckdb -version
