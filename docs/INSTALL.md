@@ -16,15 +16,15 @@ release exactly, so the DuckFlight version you receive depends on the DuckDB you
 | 2.0.0 | Sidequery repository | 0.2.7 | Sidequery | PostgreSQL, Flight SQL, HTTP, Quack |
 | 2.0.0 | GitHub release artifact | 0.2.7 | Unsigned | PostgreSQL, Flight SQL, HTTP, Quack |
 | 2.0.0 | Community | 0.1.20 | DuckDB | PostgreSQL, Flight SQL, HTTP, Quack |
+| 2.0.1 | [Docker image](DOCKER.md) | Built from source | Unsigned | PostgreSQL, Flight SQL |
 | 1.5.6 | Community | 0.1.12 | DuckDB | PostgreSQL, Flight SQL |
-| 1.5.6 | [Docker image](DOCKER.md) | Built from source | Unsigned | PostgreSQL, Flight SQL |
 
 From 0.1.21, one file per platform serves both DuckDB 2.0.0 and 2.0.1.
 [SQL access controls](ACCESS_CONTROL.md) need DuckDB 2.0.1.
 
 The [account store](AUTHENTICATION.md#the-account-store), which the quickstart and guides use for
 users and tokens, needs DuckFlight 0.2.0 or later. Earlier builds, including 0.1.12 for DuckDB
-1.5.6 and the Docker image, read users and tokens from
+1.5.6, read users and tokens from
 [`duckflight.toml`](CONFIGURATION.md#legacy-users-and-tokens) instead.
 
 Supported platforms are Linux and macOS on amd64 and arm64 (`linux_amd64`, `linux_arm64`,

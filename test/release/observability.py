@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["duckdb==1.5.6", "psycopg[binary]", "adbc-driver-flightsql", "pyarrow", "opentelemetry-proto"]
+# dependencies = ["duckdb==2.0.1", "psycopg[binary]", "adbc-driver-flightsql", "pyarrow", "opentelemetry-proto"]
 # ///
 """Verify instance-owned exporters from a loaded extension using real clients."""
 
@@ -186,7 +186,11 @@ def main():
     queries = [span for span in spans if span.name == "duckflight.query"]
     assert queries and logs and metrics, "all three OTLP signals must export"
     assert len(queries) == 5, f"expected one span per query, got {len(queries)}"
-    assert len(logs) == 5, f"expected one completion log per query, got {len(logs)}"
+    # Logs also carry connection lifecycle events; count only query completions.
+    completions = [log for log in logs if log.event_name == "duckflight.query.finished"]
+    assert len(completions) == 5, (
+        f"expected one completion log per query, got {len(completions)}"
+    )
     protocols = {
         attributes(span.attributes)["network.protocol.name"].string_value
         for span in queries

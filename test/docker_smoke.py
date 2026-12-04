@@ -539,7 +539,7 @@ def run(image: str, startup_timeout: float) -> None:
                     assert "configuration has been locked" in logs, logs
                     assert "listening on" not in logs, logs
                     assert "DuckFlight ready" not in logs, logs
-            assert "v1.5.6" in docker(
+            assert "v2.0.1" in docker(
                 "run", "--rm", "--entrypoint", "duckdb", image, "--version"
             )
             print(

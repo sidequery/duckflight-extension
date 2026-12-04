@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["duckdb==1.5.6", "pyarrow", "PyJWT[crypto]>=2.10,<3", "grpcio-health-checking"]
+# dependencies = ["duckdb==2.0.1", "pyarrow", "PyJWT[crypto]>=2.10,<3", "grpcio-health-checking"]
 # ///
 """Exercise OIDC/JWKS and standard health against a newly bundled core payload."""
 
