@@ -220,7 +220,11 @@ class Suite:
                 "attach '' as lake "
                 "(type iceberg, endpoint 'http://iceberg:8181', authorization_type 'none', read_only);\n"
             )
-        init += f"set allowed_directories=['s3://warehouse/{catalog}/'];\n"
+        allowed = [f"s3://warehouse/{catalog}/"]
+        if catalog == "iceberg":
+            # DuckDB 2.0 checks Iceberg REST catalog requests against the same policy.
+            allowed.append("http://iceberg:8181/")
+        init += f"set allowed_directories={allowed!r};\n"
         init += "set max_temp_directory_size='256MiB';\n"
         self.secret("worker-bootstrap", {"init.sql": init.encode()})
         repository, tag = self.arguments.image.rsplit(":", 1)
