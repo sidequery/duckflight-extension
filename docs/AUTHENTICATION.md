@@ -342,6 +342,11 @@ public one, and have clients verify it (`sslmode=verify-full` for PostgreSQL).
 TLS protects server identity, credentials, queries and results. No listener creates a self-signed
 identity on its own.
 
+Key exchange is post-quantum when the client supports it: listeners prefer the hybrid
+X25519MLKEM768 group, also accept ML-KEM-1024, and fall back to X25519, P-256 and P-384 for older
+clients. The client's key share decides which group is used, so check your client library if you
+need post-quantum key exchange. TLS 1.2 connections and certificate signatures stay classical.
+
 ## OIDC
 
 Add one `[[oidc]]` entry per identity provider to the config file, then give its identities access
@@ -491,7 +496,7 @@ instead. It does not manage `[store]` tables. Run it from a release tag with
 [uv](https://docs.astral.sh/uv/):
 
 ```sh
-alias duckflight-auth='uv run https://raw.githubusercontent.com/sidequery/duckflight-extension/v0.2.6/scripts/duckflight_auth.py'
+alias duckflight-auth='uv run https://raw.githubusercontent.com/sidequery/duckflight-extension/v0.2.7/scripts/duckflight_auth.py'
 ```
 
 ```sh
