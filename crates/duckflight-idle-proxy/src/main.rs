@@ -495,8 +495,28 @@ async fn health(listener: TcpListener) -> Result<()> {
     }
 }
 
+/// Install the process-default rustls provider, which reqwest uses for every client here
+/// (it falls back to ring, which has no ML-KEM, when none is set). Key exchange matches
+/// DuckFlight core: hybrid X25519MLKEM768 first, then ML-KEM-1024, then classical groups so
+/// API servers without post-quantum support still connect.
+fn install_crypto_provider() {
+    use rustls::crypto::aws_lc_rs::{self, kx_group};
+    let _ = rustls::crypto::CryptoProvider {
+        kx_groups: vec![
+            kx_group::X25519MLKEM768,
+            kx_group::MLKEM1024,
+            kx_group::X25519,
+            kx_group::SECP256R1,
+            kx_group::SECP384R1,
+        ],
+        ..aws_lc_rs::default_provider()
+    }
+    .install_default();
+}
+
 #[tokio::main]
 async fn main() -> Result<()> {
+    install_crypto_provider();
     if env::args().nth(1).as_deref() == Some("worker-ready") {
         return worker_ready().await;
     }

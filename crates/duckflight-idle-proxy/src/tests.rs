@@ -61,6 +61,7 @@ async fn respond<S: AsyncWrite + Unpin>(stream: &mut S, code: u32, body: Value) 
 
 impl Fixture {
     async fn new() -> Self {
+        install_crypto_provider();
         let state = Arc::new(Mutex::new(TestState {
             deployment: json!({"metadata":{"uid":"deployment-one","resourceVersion":"1","annotations":{}},"spec":{"replicas":0}}),
             busy: false,
@@ -337,4 +338,58 @@ async fn both_protocol_ports_pass_bytes_and_keep_open_sessions_awake() {
         assert_eq!(controller.lock().await.connections, 0);
     }
     assert_eq!(fixture.state.lock().await.scale_downs, 0);
+}
+
+#[tokio::test]
+async fn clients_offer_post_quantum_key_exchange() {
+    install_crypto_provider();
+    let rcgen::CertifiedKey { cert, key_pair } =
+        rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
+    // A server that accepts only hybrid ML-KEM fails the handshake unless the client offers it.
+    let provider = rustls::crypto::CryptoProvider {
+        kx_groups: vec![rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768],
+        ..rustls::crypto::aws_lc_rs::default_provider()
+    };
+    let tls = rustls::ServerConfig::builder_with_provider(Arc::new(provider))
+        .with_protocol_versions(&[&rustls::version::TLS13])
+        .unwrap()
+        .with_no_client_auth()
+        .with_single_cert(
+            vec![cert.der().clone()],
+            rustls::pki_types::PrivateKeyDer::Pkcs8(key_pair.serialize_der().into()),
+        )
+        .unwrap();
+    let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(tls));
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let server = tokio::spawn(async move {
+        let (stream, _) = listener.accept().await.unwrap();
+        let mut stream = acceptor.accept(stream).await.unwrap();
+        let group = stream
+            .get_ref()
+            .1
+            .negotiated_key_exchange_group()
+            .unwrap()
+            .name();
+        let mut request = [0u8; 1024];
+        let _ = stream.read(&mut request).await.unwrap();
+        stream
+            .write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 0\r\nconnection: close\r\n\r\n")
+            .await
+            .unwrap();
+        stream.shutdown().await.unwrap();
+        group
+    });
+    let client = Client::builder()
+        .add_root_certificate(Certificate::from_pem(cert.pem().as_bytes()).unwrap())
+        .resolve("localhost", address)
+        .build()
+        .unwrap();
+    let response = client
+        .get(format!("https://localhost:{}/", address.port()))
+        .send()
+        .await
+        .unwrap();
+    assert!(response.status().is_success());
+    assert_eq!(server.await.unwrap(), rustls::NamedGroup::X25519MLKEM768);
 }
