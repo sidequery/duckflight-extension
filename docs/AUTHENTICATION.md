@@ -490,8 +490,8 @@ Once the store has a user, it is the only source of passwords and tokens:
 ### The helper
 
 `scripts/duckflight_auth.py` creates and validates `[users]` and `[tokens]` entries in a config
-file. It is for DuckFlight builds that predate the account store, such as the
-[Docker image](DOCKER.md) and the DuckDB 1.5.6 build; with the account store, use the SQL above
+file. It is for the [Docker image](DOCKER.md), which reads users from its mounted config, and for
+builds that predate the account store, such as the DuckDB 1.5.6 build; with the account store, use the SQL above
 instead. It does not manage `[store]` tables. Run it from a release tag with
 [uv](https://docs.astral.sh/uv/):
 

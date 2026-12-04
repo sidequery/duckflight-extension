@@ -78,14 +78,18 @@ attach 'warehouse' as lake (
   endpoint 'https://catalog.example.com',
   read_only
 );
-set allowed_directories = ['s3://analytics-bucket/warehouse/'];
+set allowed_directories = [
+  's3://analytics-bucket/warehouse/',
+  'https://catalog.example.com/'
+];
 set max_temp_directory_size = '8GiB';
 ```
 
 See [DuckDB Iceberg catalogs](https://duckdb.org/docs/stable/core_extensions/iceberg/iceberg_rest_catalogs).
-For catalogs whose runtime requests are checked by DuckDB's filesystem policy,
-allowlist their precise required URL prefixes too. Catalog API permissions and
-object-store IAM remain authoritative; the path allowlist is not a read-only ACL.
+On DuckDB 2.0, REST catalog requests are checked by DuckDB's filesystem policy,
+so allowlist the catalog endpoint along with the data prefix, and any other URL
+prefixes your catalog needs at runtime. Catalog API permissions and object-store
+IAM remain authoritative; the path allowlist is not a read-only ACL.
 
 ### DuckLake
 

@@ -1,7 +1,7 @@
 # Docker
 
 The image runs DuckFlight as a standalone server: one container, one persistent DuckDB database,
-with PostgreSQL on port 5433 and Flight SQL on port 31337. It contains the DuckDB **1.5.6** CLI,
+with PostgreSQL on port 5433 and Flight SQL on port 31337. It contains the DuckDB **2.0.1** CLI,
 the extension, and a small launcher, on a `scratch` base. It runs as UID/GID `10001` and downloads
 nothing at startup.
 
@@ -14,10 +14,8 @@ Both listeners bind `0.0.0.0` inside the container, so **authentication and TLS 
 even when Docker publishes the ports only on host loopback. No default credentials or self-signed
 certificates are created.
 
-The image's DuckFlight core predates the [account store](AUTHENTICATION.md#the-account-store),
-so `duckflight_init`, account SQL and the other account store functions are not available in it.
-Users and tokens come from the `[users]` and `[tokens]` tables of the mounted config file, as in
-DuckFlight 0.1.x, and listeners read them when the container starts.
+Users and tokens come from the `[users]` and `[tokens]` tables of the mounted config file, and
+listeners read them when the container starts.
 
 **1. Prepare a secrets directory** holding `duckflight.toml`, the TLS certificate and its key.
 Create them with the [helper](AUTHENTICATION.md#the-helper) and a

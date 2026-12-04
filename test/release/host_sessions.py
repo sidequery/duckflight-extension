@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["duckdb==1.5.6", "pyarrow", "protobuf", "psycopg[binary]>=3.2,<4"]
+# dependencies = ["duckdb==2.0.1", "pyarrow", "protobuf", "psycopg[binary]>=3.2,<4"]
 # ///
 """Exercise persistent Flight sessions against a loaded public extension bundle."""
 
