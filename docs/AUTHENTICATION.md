@@ -16,10 +16,11 @@ and tokens were written into `duckflight.toml`, see [Upgrading from 0.1.x](#upgr
   actually bound is loopback (`127.0.0.0/8` or `::1`). Binding `0.0.0.0`, `::`, or any other
   address requires a `[tls]` section in the config file, and startup fails before the listener
   opens if TLS is missing or invalid.
-- **Host SQL is trusted.** Anyone who can run SQL in the DuckDB process that loaded the extension
-  can start, list and stop listeners and manage every account. Listener authentication does not
-  replace process isolation: on a host that accepts untrusted SQL, give each tenant its own DuckDB
-  process and control whether the extension can be installed or loaded.
+- **Direct host SQL is trusted.** Only a direct connection to the DuckDB host can start, list or
+  stop listeners and call the account setup functions. A client connecting through a listener,
+  even on loopback, follows the [account SQL rules](#manage-accounts-with-sql). If tenants can
+  submit untrusted SQL directly to the host, give each tenant its own DuckDB process and control
+  whether the extension can be installed or loaded.
 
 ## Choose a method
 

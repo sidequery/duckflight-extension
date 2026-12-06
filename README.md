@@ -7,21 +7,17 @@ to export or copy: every client reads and writes the database that loaded the ex
 
 ## Quickstart
 
-This takes about five minutes and stays on your own machine. You need DuckDB 2.0 on Linux or macOS
-and DuckFlight 0.2.0 or later. DuckDB Community Extensions still serves an older DuckFlight without
-user accounts, so install from the [Sidequery repository](docs/INSTALL.md#sidequery-repository)
-until it catches up.
+This takes about five minutes and stays on your own machine. Use DuckDB 2.0.1 on Linux or macOS
+and install DuckFlight from DuckDB Community Extensions as shown below. The
+[Sidequery repository](docs/INSTALL.md#sidequery-repository) sometimes has newer releases.
 
 **1. Create an administrator.** Listeners never run without authentication. Run `duckdb` and leave
 it open; the server lives inside this process. Load DuckFlight, create a table to query, and create
 the first user:
 
 ```sql doctest=host
-set allow_extension_repositories = 'allowed';
-create or replace extension repository sidequery
-    with prefix 'https://extensions.sidequery.dev';
-install duckflight from sidequery;
-load duckflight from sidequery;
+install duckflight from community;
+load duckflight;
 
 create table trips as select * from (values (1, 'Lisbon'), (2, 'Osaka')) t(id, city);
 
@@ -99,8 +95,8 @@ supported.
 
 | Your DuckDB | Install from | DuckFlight version | Notes |
 | --- | --- | --- | --- |
-| 2.0.1 | Sidequery repository | 0.2.7 | All four protocols and [SQL access controls](docs/ACCESS_CONTROL.md). Community serves 0.1.21 until it publishes 0.2.5 |
-| 2.0.0 | Sidequery repository | 0.2.7 | All four protocols. Community serves 0.1.20 for this DuckDB version |
+| 2.0.1 | Community or Sidequery repository | 0.2.7 | All four protocols and [SQL access controls](docs/ACCESS_CONTROL.md) |
+| 2.0.0 | Community or Sidequery repository | See [available builds](docs/INSTALL.md#which-build-you-get) | All four protocols. The quickstart needs DuckFlight 0.2.0 or later |
 | 1.5.6 | Community | 0.1.12 | PostgreSQL and Flight SQL only |
 
 Check what you have with:
@@ -153,9 +149,11 @@ along with the PostgreSQL compatibility helpers, are in the [SQL reference](docs
 
 ## Security
 
-DuckFlight's core runs as native code inside the DuckDB process. Anyone who can run SQL in that
-process can start, list and stop listeners and manage every account, so treat host SQL access as
-administrative access.
+DuckFlight runs inside DuckDB. Treat direct SQL access to the DuckDB host as administrative:
+only host connections can start, list and stop listeners or call the account setup functions.
+Clients connecting through a listener authenticate even on loopback. A store administrator can
+manage accounts over a listener with statements such as `CREATE USER`. A user signed in with a
+password can change their own password. See [Authentication](docs/AUTHENTICATION.md).
 Report vulnerabilities through [SECURITY.md](SECURITY.md).
 
 ## License

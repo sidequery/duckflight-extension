@@ -14,7 +14,7 @@ select * from duckflight_servers();
 
 The extension loaded, but this build's core only runs on DuckDB 2.0.0. It is DuckFlight 0.1.17,
 which Community served for DuckDB 2.0.1 before 0.1.21. Run `update extensions (duckflight);`
-and restart DuckDB to get 0.1.21, which runs on both.
+and restart DuckDB to load the current Community build.
 
 ### `Failed to install remote extension "duckflight"`
 
