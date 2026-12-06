@@ -73,7 +73,7 @@ HELPER_URL = re.compile(
 FENCE = re.compile(r"^```(?P<language>[a-z]+)?(?P<attributes>[^`]*)$")
 LINK = re.compile(r"(?<!\!)\[[^\]]*\]\((?P<target>[^)\s]+)\)")
 PG_ADDRESS = "127.0.0.1:5433"
-# The quickstart's install. Community still serves a DuckFlight without the account store.
+# Use the Sidequery release so docs can cover features awaiting Community publication.
 SIDEQUERY_INSTALL = """
 set allow_extension_repositories = 'allowed';
 create or replace extension repository sidequery

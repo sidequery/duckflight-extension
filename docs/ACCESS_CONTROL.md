@@ -31,13 +31,12 @@ writable by the host account. Roles and accounts share one store, so `roles.duck
 two logins below. `local~ops` names the store user `ops`, who can issue grants. All listeners on
 the same host runtime must use the same ACL settings.
 
-**2. Start the host.** In DuckDB 2.0.1, install DuckFlight from the
-[Sidequery repository](INSTALL.md#sidequery-repository) and load it. Run from the directory
+**2. Start the host.** In DuckDB 2.0.1, [install and load DuckFlight](INSTALL.md) from
+Community or Sidequery. Run from the directory
 containing `acl-demo` and leave this DuckDB session open. Pass the config file to the setup
 functions so the accounts land in the role store:
 
 ```sql
-load duckflight from sidequery;
 create table orders as select 42 as id, 'account-1234' as account_number;
 
 select * from duckflight_init('ops', config_file := 'acl-demo/duckflight.toml');
