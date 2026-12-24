@@ -1,0 +1,12 @@
+[package]
+name = "duckflight-test-host"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Drives a DuckDB CLI process that loads the DuckFlight extension, for tests"
+publish = false
+
+[dependencies]
+anyhow = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3.27"

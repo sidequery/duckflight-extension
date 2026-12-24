@@ -238,7 +238,8 @@ scopes = ["query:execute", "transaction:manage"]
 | `tokens.<name>.tenant_id` | Tenant used by row policies |
 
 The angle-bracket values describe the format and are not usable credentials. For builds that
-predate the account store, generate real entries with the [helper](AUTHENTICATION.md#the-helper).
+predate the account store, create real entries with
+[`duckflight_user_create` and `duckflight_token_create`](SQL_FUNCTIONS.md#config-file-credentials).
 
 ## Telemetry environment variables
 

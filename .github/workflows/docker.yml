@@ -32,24 +32,23 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           submodules: true
+      - uses: dtolnay/rust-toolchain@4360b52568e2003a75bf9bc1d59f33a8e3fc893c # stable
+      # The release suite runs its Python client checks with uv.
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - name: Build
         run: docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" --tag duckflight:test .
-      - name: Lint smoke test
-        run: |
-          uv run --with ruff ruff check test/docker_smoke.py
-          uv run --with ruff ruff format --check test/docker_smoke.py
       - name: Smoke test
-        run: uv run test/docker_smoke.py duckflight:test
+        env:
+          DUCKFLIGHT_IMAGE: duckflight:test
+        run: cargo test --locked --manifest-path test/e2e/Cargo.toml --test docker -- --nocapture
       - name: Loaded extension regressions
         run: |
           container_id="$(docker create duckflight:test)"
           trap 'docker rm "$container_id" >/dev/null' EXIT
           docker cp "$container_id:/opt/duckflight/duckflight.duckdb_extension" /tmp/duckflight.duckdb_extension
-          uv run test/release/host_sessions.py /tmp/duckflight.duckdb_extension
-          uv run test/release/oidc_health.py /tmp/duckflight.duckdb_extension
-          uv run test/release/observability.py /tmp/duckflight.duckdb_extension
-          uv run test/release/client_regressions.py /tmp/duckflight.duckdb_extension --native-sigpipe
+          docker cp "$container_id:/usr/local/bin/duckdb" /tmp/duckdb
+          export DUCKDB_CLI=/tmp/duckdb DUCKFLIGHT_EXTENSION=/tmp/duckflight.duckdb_extension
+          cargo test --locked --manifest-path test/e2e/Cargo.toml --test release
       - name: Push tested architecture
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

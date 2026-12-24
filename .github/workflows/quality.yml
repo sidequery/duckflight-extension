@@ -34,20 +34,20 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Unit tests
         run: cargo test --workspace
-      - name: Auth helper tests
+      - name: End-to-end test quality
+        working-directory: test/e2e
         run: |
-          uv run --with ruff ruff check scripts/duckflight_auth.py test/test_duckflight_auth.py
-          uv run --with ruff ruff format --check scripts/duckflight_auth.py test/test_duckflight_auth.py
-          uv run test/test_duckflight_auth.py
+          cargo fmt --all -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          uv run --with ruff ruff check ../python_clients.py
+          uv run --with ruff ruff format --check ../python_clients.py
       - name: Bundled build target tests
         run: |
           git submodule update --init
-          uv run --with ruff ruff check test/test_build_bundled.py
-          uv run --with ruff ruff format --check test/test_build_bundled.py
-          uv run test/test_build_bundled.py
+          cargo test --locked --manifest-path test/e2e/Cargo.toml --test build_bundled
       - name: ClickBench harness checks
         run: |
-          uv run --with ruff ruff check benchmarks/clickbench test/test_clickbench*.py
-          uv run --with ruff ruff format --check benchmarks/clickbench test/test_clickbench*.py
-          uv run --project benchmarks/clickbench --frozen test/test_clickbench_baseline.py
-          uv run --project benchmarks/clickbench --frozen test/test_clickbench_results.py
+          cd benchmarks/clickbench
+          cargo fmt -- --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked --lib

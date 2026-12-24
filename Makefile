@@ -30,7 +30,7 @@ include extension-ci-tools/makefiles/c_api_extensions/rust.Makefile
 # Release artifacts embed the production core, so their smoke test must not use
 # the mock-only lifecycle expectations from test/sql.
 TEST_RUNNER_RELEASE=duckdb_test_cli="$$(bash scripts/prepare-test-host.sh)" && \
-	$(PYTHON_VENV_BIN) test/release/cli_smoke.py "$$duckdb_test_cli" build/release/$(EXTENSION_NAME).duckdb_extension
+	cargo run --quiet --package duckflight-test-host --bin release-smoke -- "$$duckdb_test_cli" build/release/$(EXTENSION_NAME).duckdb_extension
 
 # The mock core can also act as an older core or as a listener session. Each file in
 # test/sql/mock_core names its mode with require-env, so the default run skips it; run it again

@@ -49,8 +49,8 @@ DuckFlight 0.2.0 replaced the four per-protocol functions with
 | `Failed to read DuckFlight config: <path>` | The file is missing or cannot be read | Check the path, which is relative to the DuckDB process's working directory. Leave `config_file` out to serve without a file |
 | `Failed to parse DuckFlight config: <path>` | The file is not valid, or has a section this version does not support, such as `[acl]` on DuckFlight 0.1.20 | Run `select * from duckflight_config_check('<path>')` and remove unsupported sections |
 | `DuckFlight extension listeners require at least one user, token, OIDC provider, mTLS identity, or initialized account store` | The account store has no user, and the config file configures no OIDC provider or mTLS identity | [Create the first administrator](AUTHENTICATION.md#create-the-first-administrator) with `duckflight_init` |
-| `DuckFlight extension listeners require at least one user, token, OIDC provider, or mTLS identity in the configuration file` | A build before 0.2.0, such as the Docker image, found no credentials in the config file | [Add a user or token](AUTHENTICATION.md#the-helper) to the file |
-| `DuckFlight http extension listeners require a token, OIDC provider, or mTLS identity; SCRAM users are not supported` | The same on a build before 0.2.0, for HTTP and Quack, which do not accept passwords | Add a token to the file with the [helper](AUTHENTICATION.md#the-helper) |
+| `DuckFlight extension listeners require at least one user, token, OIDC provider, or mTLS identity in the configuration file` | A build before 0.2.0, such as the Docker image, found no credentials in the config file | [Add a user or token](SQL_FUNCTIONS.md#config-file-credentials) to the file |
+| `DuckFlight http extension listeners require a token, OIDC provider, or mTLS identity; SCRAM users are not supported` | The same on a build before 0.2.0, for HTTP and Quack, which do not accept passwords | Add a token to the file with [`duckflight_token_create`](SQL_FUNCTIONS.md#config-file-credentials) |
 | `DuckFlight refuses non-loopback listener 0.0.0.0:5433 without TLS` | The address is reachable from other machines and there is no `[tls]` section | Bind `127.0.0.1`, or [add a certificate](AUTHENTICATION.md#tls) |
 | `DuckFlight http extension listeners require a token, OIDC provider, mTLS identity, or initialized account store; SCRAM users are not supported` | The same for HTTP and Quack, which do not accept passwords | Run `duckflight_init`, then give clients [tokens](AUTHENTICATION.md#tokens) |
 | `all listeners on one DuckFlight host must use the same account store` | This listener's config file resolves to a different [account store](AUTHENTICATION.md#where-it-lives) than the listeners already running | Start every listener with config files that name the same store, or none |
@@ -61,10 +61,6 @@ DuckFlight 0.2.0 replaced the four per-protocol functions with
 `duckflight_stop` returning `no pgwire server on <address>` means nothing is listening at exactly
 that address. Copy the address from `duckflight_servers()`; a listener started on a hostname or on
 port `0` is registered under the resolved address.
-
-The legacy [helper](AUTHENTICATION.md#the-helper) reports `unexpected top-level field(s): store`
-for a file with a `[store]` table, which it does not manage. That message comes from the helper,
-not the listener; check the file with `duckflight_config_check` instead.
 
 ## Connecting
 

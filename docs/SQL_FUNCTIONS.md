@@ -177,8 +177,10 @@ account store these columns are null. The check needs a file: there is no form w
 ### Config file credentials
 
 `duckflight_token_create` and `duckflight_user_create` write `[tokens]` and `[users]` entries
-into [`duckflight.toml`](CONFIGURATION.md#legacy-users-and-tokens). They are for builds and files
-from before the account store. They refuse once the account store that file resolves to is
+into [`duckflight.toml`](CONFIGURATION.md#legacy-users-and-tokens). They are for the
+[Docker image](DOCKER.md), which reads its accounts from that file, and for builds and files from
+before the account store. They need DuckFlight 0.1.20 or later; for the DuckDB 1.5.6 build, see
+[Builds without the account store](AUTHENTICATION.md#builds-without-the-account-store). They refuse once the account store that file resolves to is
 initialized, because the store would ignore what they add; use `duckflight_user_add` and
 `duckflight_token_add` instead.
 
