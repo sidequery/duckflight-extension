@@ -147,7 +147,8 @@ impl Host {
         let mut output = String::new();
         loop {
             match self.lines.recv_timeout(QUERY_TIMEOUT) {
-                Ok(line) if line.trim() == MARKER => break,
+                // A warning's color reset can precede the marker.
+                Ok(line) if unstyled(&line).trim_end() == MARKER => break,
                 Ok(line) => {
                     output.push_str(&line);
                     output.push('\n');
@@ -232,6 +233,7 @@ mod tests {
         let output = format!("{warning}[{{\"a\":1}}]\n{warning}[{{\"a\":2}},\n{{\"a\":3}}]\n");
         assert_eq!(rows(&output).unwrap().len(), 3);
         assert!(rows("").unwrap().is_empty());
+        assert!(rows(warning).unwrap().is_empty());
         assert!(rows("[{\"a\":1}]\nsomething else").is_err());
     }
 }
