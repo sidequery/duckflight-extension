@@ -72,7 +72,7 @@ jobs:
           export RUSTFLAGS="--remap-path-prefix=$HOME=/build/home --remap-path-prefix=$PWD=/src/duckflight-extension"
           cargo build --release --locked
           mkdir -p dist
-          version="$(uv run --python 3.12 --no-project python -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
           uv run --python 3.12 --no-project python extension-ci-tools/scripts/append_extension_metadata.py \
             -l "target/release/$LIBRARY" -o dist/duckflight.duckdb_extension \
             -n duckflight -dv v1.5.6 -ev "$version" -p "$DUCKDB_PLATFORM"
@@ -94,17 +94,13 @@ jobs:
               -o "build/release-host/$release/cli.tar.gz"
             tar -xzf "build/release-host/$release/cli.tar.gz" -C "build/release-host/$release"
             "$cli" -version
-            uv run --python 3.12 test/release/cli_smoke.py "$cli" "$extension" --expected-source-id "$source_id"
-            uv run --python 3.12 test/release/pgwire_attached_database.py "$cli" "$extension"
-            uv run --python 3.12 test/release/pgwire_cross_catalog.py "$cli" "$extension"
-            uv run --python 3.12 test/release/http_quack_smoke.py "$cli" "$extension"
-            uv run --python 3.12 test/release/quack_client.py "$cli" "$extension"
-            uv run --python 3.12 test/release/host_only_functions.py "$cli" "$extension"
-            uv run --python 3.12 test/release/setup_functions.py "$cli" "$extension"
-            uv run --python 3.12 test/release/account_store.py "$cli" "$extension"
-            uv run --python 3.12 test/release/host_sessions.py "$extension" --duckdb-cli "$cli"
-            uv run --python 3.12 test/release/oidc_health.py "$extension" --duckdb-cli "$cli"
-            uv run --python 3.12 test/docs_snippets.py "$cli" "$extension" --skip-missing-tools
+            cargo run --locked --package duckflight-test-host --bin release-smoke -- \
+              "$cli" "$extension" --expected-source-id "$source_id"
+            export DUCKDB_CLI="$cli" DUCKFLIGHT_EXTENSION="$extension" DOCS_SKIP_MISSING_TOOLS=1
+            # The Docker workflow covers the Python client libraries.
+            cargo test --locked --manifest-path test/e2e/Cargo.toml --test release -- \
+              --skip python_clients
+            cargo test --locked --manifest-path test/e2e/Cargo.toml --test docs snippets -- --nocapture
           done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

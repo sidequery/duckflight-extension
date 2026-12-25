@@ -15,7 +15,7 @@ if catalog lifecycle or lake maintenance needs reconciliation.
 Prepare two existing Secrets in the deployment namespace:
 
 * `duckflight-auth`: `duckflight.toml` and all relative certificate/key files.
-  Use the repository's authentication helper. Set certificate SANs to the actual
+  Create them [with the image](../../docs/DOCKER.md#run-it). Set certificate SANs to the actual
   Service DNS names (for this example `lake-duckflight.analytics.svc` and
   `lake-duckflight.analytics.svc.cluster.local`). TLS and authentication are
   required even for internal cluster traffic.
@@ -236,7 +236,7 @@ costs decrease only if your cluster also removes unused nodes.
 helm lint charts/duckflight --strict \
   --set image.tag=e2e \
   --set auth.existingSecret=auth --set bootstrap.existingSecret=bootstrap
-uv run test/test_helm_chart.py
+cargo test --manifest-path test/e2e/Cargo.toml --test helm
 ```
 
 The Helm workflow also builds the checkout's server image and runs

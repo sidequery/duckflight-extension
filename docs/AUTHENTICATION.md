@@ -488,27 +488,21 @@ Once the store has a user, it is the only source of passwords and tokens:
   file, refuse, because the store would ignore what they add. Use `duckflight_user_add` and
   `duckflight_token_add`, or account SQL.
 
-### The helper
+### Builds without the account store
 
-`scripts/duckflight_auth.py` creates and validates `[users]` and `[tokens]` entries in a config
-file. It is for the [Docker image](DOCKER.md), which reads users from its mounted config, and for
-builds that predate the account store, such as the DuckDB 1.5.6 build; with the account store, use the SQL above
-instead. It does not manage `[store]` tables. Run it from a release tag with
-[uv](https://docs.astral.sh/uv/):
+DuckFlight 0.1.12, the DuckDB 1.5.6 build, reads `[users]` and `[tokens]` but has no functions that
+create them. Create the file in DuckDB 2.0.1 and copy it to the 1.5.6 host, which accepts it
+unchanged:
 
-```sh
-alias duckflight-auth='uv run https://raw.githubusercontent.com/sidequery/duckflight-extension/v0.2.7/scripts/duckflight_auth.py'
+```sql
+select * from duckflight_user_create('duckflight.toml', 'alice');
+select * from duckflight_token_create('duckflight.toml', 'airport');
+select * from duckflight_config_check('duckflight.toml');
 ```
 
-```sh
-duckflight-auth user add alice
-duckflight-auth token add airport
-duckflight-auth check
-```
-
-Every command writes to `duckflight.toml` in the current directory unless you pass `--file PATH`,
-prompts for passwords rather than taking them as arguments, and writes the file with mode `0600`.
-`token add` prints the raw token once as `token=...`; its token gets `query:execute` and
-`transaction:manage` unless you list [scopes](#authorization-scopes) with `--scope`. `--replace`
-rotates an existing entry. The
-format of both tables is in the [configuration reference](CONFIGURATION.md#legacy-users-and-tokens).
+The [Docker image](DOCKER.md) also reads its accounts from the file, and can
+[create them itself](DOCKER.md#run-it). [Config file credentials](SQL_FUNCTIONS.md#config-file-credentials)
+describes both functions, and the
+[configuration reference](CONFIGURATION.md#legacy-users-and-tokens) the format. To remove an entry,
+delete its table from the file; to replace one, delete it and create it again. Restart the listener
+afterwards.

@@ -1,0 +1,31 @@
+[package]
+name = "duckflight-clickbench"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "ClickBench hooks for the released DuckFlight extension over Flight SQL"
+publish = false
+
+# This directory is copied into a ClickBench checkout, so it stands alone.
+[workspace]
+
+[dependencies]
+anyhow = "1"
+arrow-array = "60.2"
+arrow-cast = "60.2"
+arrow-flight = { version = "60.2", features = ["flight-sql"] }
+base64 = "0.22"
+csv = "1"
+futures = "0.3"
+getrandom = "0.3"
+pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+regex = "1"
+serde_json = { version = "1", features = ["arbitrary_precision", "preserve_order"] }
+sha2 = "0.10"
+signal-hook = "0.3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+tonic = "0.14"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"

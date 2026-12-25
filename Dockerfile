@@ -1,23 +1,22 @@
 # syntax=docker/dockerfile:1
 ARG DUCKFLIGHT_CORE_TEST_IMAGE=scratch
 FROM ${DUCKFLIGHT_CORE_TEST_IMAGE} AS test_core
-FROM ghcr.io/astral-sh/uv:0.8.22@sha256:9874eb7afe5ca16c363fe80b294fe700e460df29a55532bbfea234a0f12eddb1 AS uv
 FROM rust:1.90-bookworm@sha256:3914072ca0c3b8aad871db9169a651ccfce30cf58303e5d6f2db16d1d8a7e58f AS build
-COPY --from=uv /uv /usr/local/bin/uv
 RUN apt-get update && apt-get install -y --no-install-recommends python3 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
 COPY Cargo.toml Cargo.lock build.rs core-assets.lock ./
 COPY src src
 COPY crates crates
+COPY test/host test/host
 COPY test/mock_core test/mock_core
 COPY scripts/fetch-core-release.sh scripts/fetch-core-release.sh
 COPY extension-ci-tools/scripts extension-ci-tools/scripts
 COPY docker/cli-assets.lock docker/cli-assets.lock
-RUN uv venv --python python3 configure/venv \
-    && uv pip install --python configure/venv/bin/python duckdb==2.0.1 packaging \
-    && configure/venv/bin/python extension-ci-tools/scripts/configure_helper.py --duckdb-platform \
-    && configure/venv/bin/python -c "import tomllib; from pathlib import Path; Path('configure/extension_version.txt').write_text(tomllib.loads(Path('Cargo.toml').read_text())['package']['version'])"
+RUN mkdir configure \
+    && printf 'linux_%s' "$(dpkg --print-architecture)" > configure/platform.txt \
+    && sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1 | tr -d '\n' > configure/extension_version.txt \
+    && test -s configure/extension_version.txt
 ARG DUCKFLIGHT_CORE_TEST_SHA256
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
@@ -29,7 +28,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     DUCKDB_EXTENSION_NAME=duckflight DUCKDB_EXTENSION_MIN_DUCKDB_VERSION=v1.5.6 \
     cargo build --locked --release \
     && strip --strip-unneeded target/release/libduckflight.so \
-    && configure/venv/bin/python extension-ci-tools/scripts/append_extension_metadata.py \
+    && python3 extension-ci-tools/scripts/append_extension_metadata.py \
         -l target/release/libduckflight.so -o /build/duckflight.duckdb_extension \
         -n duckflight -dv v1.5.6 -evf configure/extension_version.txt \
         -pf configure/platform.txt

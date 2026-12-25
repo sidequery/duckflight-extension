@@ -6,6 +6,7 @@
 !LICENSE
 !src/**
 !crates/**
+!test/host/**
 !test/mock_core/**
 !extension-ci-tools/scripts/**
 !scripts/fetch-core-release.sh

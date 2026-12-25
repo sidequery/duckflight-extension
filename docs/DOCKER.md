@@ -18,19 +18,30 @@ Users and tokens come from the `[users]` and `[tokens]` tables of the mounted co
 listeners read them when the container starts.
 
 **1. Prepare a secrets directory** holding `duckflight.toml`, the TLS certificate and its key.
-Create them with the [helper](AUTHENTICATION.md#the-helper) and a
-[certificate](AUTHENTICATION.md#tls) whose names match what clients will connect to; for local
-testing include `localhost` and `127.0.0.1`.
+The DuckDB in the image creates users with
+[`duckflight_user_create`](SQL_FUNCTIONS.md#config-file-credentials) and tokens with
+`duckflight_token_create`. The [certificate](AUTHENTICATION.md#tls) needs the names clients will
+connect to; for local testing include `localhost` and `127.0.0.1`.
 
 ```sh
 mkdir -m 700 duckflight-secrets && cd duckflight-secrets
-duckflight-auth user add alice
+duckflight_sql() {
+  docker run --rm --user "$(id -u):$(id -g)" \
+    --mount type=bind,src="$PWD",dst=/secrets --entrypoint duckdb \
+    ghcr.io/sidequery/duckflight-extension:latest -unsigned -no-init \
+    -c "load '/opt/duckflight/duckflight.duckdb_extension'" -c "$1"
+}
+duckflight_sql "select * from duckflight_user_create('/secrets/duckflight.toml', 'alice')"
 openssl req -x509 -newkey rsa:2048 -nodes -days 30 \
   -keyout server.key -out server.crt \
   -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 printf '\n[tls]\ncert = "server.crt"\nkey = "server.key"\n' >> duckflight.toml
-duckflight-auth check
+duckflight_sql "select * from duckflight_config_check('/secrets/duckflight.toml')"
 ```
+
+`duckflight_user_create` prints the generated password once; the file keeps only a verifier.
+`duckflight_config_check` does not open the certificate files, so a problem with those shows up when
+the container starts.
 
 The container user must be able to read these files. Keep the config and private key at mode
 `0600` owned by UID `10001` with the directory traversable by that UID, or run the container with
