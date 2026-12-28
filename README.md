@@ -95,7 +95,7 @@ supported.
 
 | Your DuckDB | Install from | DuckFlight version | Notes |
 | --- | --- | --- | --- |
-| 2.0.1 | Community or Sidequery repository | 0.2.7 | All four protocols and [SQL access controls](docs/ACCESS_CONTROL.md) |
+| 2.0.1 | Sidequery repository, or Community | 0.2.8, or 0.2.7 from Community | All four protocols and [SQL access controls](docs/ACCESS_CONTROL.md) |
 | 2.0.0 | Community or Sidequery repository | See [available builds](docs/INSTALL.md#which-build-you-get) | All four protocols. The quickstart needs DuckFlight 0.2.0 or later |
 | 1.5.6 | Community | 0.1.12 | PostgreSQL and Flight SQL only |
 
