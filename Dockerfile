@@ -43,7 +43,7 @@ RUN set -eu; platform="$(cat configure/platform.txt)"; \
     mkdir -p /build/cli && tar -xzf /tmp/duckdb.tar.gz -C /build/cli duckdb \
     && strip --strip-unneeded /build/cli/duckdb
 RUN curl --fail --location --retry 3 \
-        https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.33/DUCKFLIGHT_CORE_BINARY_LICENSE.txt \
+        https://github.com/sidequery/duckflight-extension/releases/download/core-v0.1.34/DUCKFLIGHT_CORE_BINARY_LICENSE.txt \
         -o /build/DUCKFLIGHT_CORE_BINARY_LICENSE.txt \
     && echo '16c578f70707ff1ce58dec859d58071c5b5be5406f699294c9596c532745404a  /build/DUCKFLIGHT_CORE_BINARY_LICENSE.txt' | sha256sum --check -
 RUN curl --fail --location --retry 3 https://raw.githubusercontent.com/duckdb/duckdb/v2.0.1/LICENSE \

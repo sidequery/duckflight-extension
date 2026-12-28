@@ -11,10 +11,10 @@ release exactly, so the DuckFlight version you receive depends on the DuckDB you
 | Your DuckDB | Channel | DuckFlight | Signed by | Protocols |
 | --- | --- | --- | --- | --- |
 | 2.0.1 | [Community](#duckdb-community-extensions) | 0.2.7 (registry release) | DuckDB | PostgreSQL, Flight SQL, HTTP, Quack |
-| 2.0.1 | [Sidequery repository](#sidequery-repository) | 0.2.7 | Sidequery | PostgreSQL, Flight SQL, HTTP, Quack |
-| 2.0.1 | [GitHub release artifact](#github-release-artifacts) | 0.2.7 | Unsigned | PostgreSQL, Flight SQL, HTTP, Quack |
-| 2.0.0 | Sidequery repository | 0.2.7 | Sidequery | PostgreSQL, Flight SQL, HTTP, Quack |
-| 2.0.0 | GitHub release artifact | 0.2.7 | Unsigned | PostgreSQL, Flight SQL, HTTP, Quack |
+| 2.0.1 | [Sidequery repository](#sidequery-repository) | 0.2.8 | Sidequery | PostgreSQL, Flight SQL, HTTP, Quack |
+| 2.0.1 | [GitHub release artifact](#github-release-artifacts) | 0.2.8 | Unsigned | PostgreSQL, Flight SQL, HTTP, Quack |
+| 2.0.0 | Sidequery repository | 0.2.8 | Sidequery | PostgreSQL, Flight SQL, HTTP, Quack |
+| 2.0.0 | GitHub release artifact | 0.2.8 | Unsigned | PostgreSQL, Flight SQL, HTTP, Quack |
 | 2.0.0 | Community | 0.1.20 on macOS arm64 | DuckDB | PostgreSQL, Flight SQL, HTTP, Quack |
 | 2.0.1 | [Docker image](DOCKER.md) | Built from source | Unsigned | PostgreSQL, Flight SQL |
 | 1.5.6 | Community | 0.1.12 | DuckDB | PostgreSQL, Flight SQL |
